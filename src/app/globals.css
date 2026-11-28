@@ -1,0 +1,55 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Cores Institucionais e Semânticas - IFNMG AvaliaAtitude */
+  --primary: #2f9e41;
+  --primary-dark: #1e6b2b;
+  --primary-light: #f0fdf4;
+  --primary-border: #86efac;
+
+  --alert: #cd191e;
+  --alert-bg: #fef2f2;
+  --alert-border: #fecaca;
+
+  --amber: #d97706;
+  --amber-light: #fef3c7;
+
+  /* Escala de Neutros e Superfícies */
+  --gray-900: #111827;
+  --gray-800: #1f2937;
+  --gray-700: #374151;
+  --gray-600: #4b5563;
+  --gray-500: #6b7280;
+  --gray-400: #9ca3af;
+  --gray-300: #d1d5db;
+  --gray-200: #e5e7eb;
+  --gray-100: #f3f4f6;
+  --gray-50: #f9fafb;
+  --white: #ffffff;
+
+  /* Tipografia */
+  --font-family-base: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    Helvetica, Arial, sans-serif;
+
+  /* Raios e Sombras */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-full: 9999px;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+}
+
+html,
+body {
+  height: 100%;
+  background: var(--gray-50);
+  color: var(--gray-900);
+  font-family: var(--font-family-base);
+  -webkit-font-smoothing: antialiased;
+}
