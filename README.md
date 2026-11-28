@@ -12,8 +12,8 @@ Sistema web de avaliação atitudinal e socioemocional voltado ao acompanhamento
 ## Integrantes da Equipe
 
 - **Maicon Leles** (`maiconnpml@gmail.com`)
-- **felkng** (`felipersf374@gmail.com`)
-- **anaksribeiro** (`aksr2@aluno.ifnmg.edu.br`)
+- **Felipe Ferreira** (`felipersf374@gmail.com`)
+- **Ana Kelly** (`aksr2@aluno.ifnmg.edu.br`)
 - **Luigi Eliabe** (`luigi.eliabe.as@gmail.com`)
 
 ---
