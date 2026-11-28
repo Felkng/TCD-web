@@ -1,0 +1,344 @@
+Marco de Produção
+
+Modelo de Domínio e Interface Mock​
+Sistema de Avaliação Atitudinal
+Introdução
+Saudações, Estudante.
+Ao longo do semestre, sua equipe está construindo um sistema web completo. Esse percurso tem
+uma característica que o distingue de um exercício isolado: cada etapa depende da anterior e
+nenhuma pode ser pulada sem comprometer o resultado. O marco que você recebe agora ocupa
+uma posição específica nessa cadeia: ele é a ponte entre pensar o sistema e construí-lo de fato.
+Antes deste marco, o domínio existia apenas como ideia – uma conversa sobre como os
+professores avaliam atitudes, quais dimensões importam, como as turmas se organizam, conceitos
+e protótipos do sistema. Depois dele, o domínio existe como artefato: um modelo que pode ser
+discutido, revisado, implementado em banco, tipado em TypeScript, populado com dados,
+renderizado em tela. A partir daqui, tudo o que vier será derivado do que você produzir nesta
+etapa.
+Isso significa que a qualidade deste marco tem peso desproporcional. Um erro de modelagem
+no diagrama de classes não fica contido nele: ele se propaga para o diagrama
+entidade-relacionamento, para os tipos em src/types/domain.ts, para os dados fictícios, para as
+funções de consulta, para o componente de exibição e, por fim, para a página que o usuário vê.
+Um Student mal modelado gera uma tabela mal feita, um tipo ambíguo, um mock inconsistente e
+uma tela confusa. Corrigir embaixo é sempre mais caro do que acertar em cima. Por isso, a
+orientação que segue é detalhada: ela existe para que sua equipe produza um modelo do qual o
+restante do sistema possa depender com segurança.
+O eixo de tudo é o estudante. As equipes têm visões distintas sobre avaliação atitudinal – algumas
+enfatizam o registro diário, outras o consolidado por etapa, outras a relação com a coordenação
+–, mas todas convergem em torno de uma entidade comum: o estudante cujas atitudes são
+avaliadas. Ele é o ponto de partida e o ponto de retorno. Comece por ele e as demais entidades se
+organizam naturalmente.
+
+Como os artefatos se conectam
+* Já é pressuposto que o projeto Next.JS tenha sido criado segundo as instruções do Capítulo 2.
+Os sete artefatos que você vai produzir não são tarefas independentes. Eles formam uma cadeia
+em que cada peça deriva da anterior:
+1.​ O diagrama de classes descreve o domínio em linguagem conceitual.
+2.​ O diagrama entidade-relacionamento traduz esse domínio para o banco.
+3.​ Os tipos em src/types/domain.ts traduzem esse domínio para o TypeScript.
+4.​ Os dados mock concretizam esse domínio em exemplos fictícios.
+
+5.​ As funções de consulta mock leem esses dados com latência simulada.
+6.​ O componente StudentCard exibe um estudante individual.
+7.​ A página StudentsPage exibe vários estudantes via componente.
+Cada seta dessa cadeia significa "é derivado de". Se o problema está no fim, verifique o começo.
+Se o componente renderiza undefined, o dado mock provavelmente está incompleto; se o dado
+mock está incompleto, o tipo provavelmente está incompleto; se o tipo está incompleto, o UML
+provavelmente está incompleto. A cadeia é uma ferramenta de diagnóstico, não apenas de
+produção.
+Uma consequência prática dessa cadeia é a ordem de trabalho. Não comece pelo código.
+Comece pelo modelo. Discuta o UML em equipe até que ele reflita com precisão o domínio que
+vocês querem construir. Só então traduza-o em ER, em tipos, em mocks, em telas. A tentação de "ir
+direto para o código" é compreensível, mas custa caro: refazer um componente é rápido; refazer
+um modelo é refazer o componente, os dados, as consultas e o banco.
+
+Artefato 1. Diagrama de classes
+O diagrama de classes é o primeiro artefato e o mais importante. Ele descreve os conceitos do
+domínio – não as tabelas, não os tipos, não os componentes – e as relações entre eles. É
+deliberadamente independente de tecnologia: não menciona PostgreSQL, Next.js ou TypeScript.
+Serve para que a equipe discuta o domínio em uma linguagem neutra antes de comprometer-se
+com qualquer implementação.
+A entidade central é o estudante, com seus atributos de identificação – nome, matrícula, turma,
+status e os demais planejados por sua equipe – e seus timestamps. Em torno dela, o modelo
+mínimo coerente inclui a turma à qual o estudante pertence, o professor que avalia, a categoria
+de atitude que descreve a dimensão avaliada (ex.: pontualidade, participação, respeito,
+colaboração e responsabilidade) e a avaliação atitudinal que registra o encontro entre um
+professor, uma categoria e um estudante em uma data específica. Esse é o esqueleto. Cada
+equipe o veste com detalhes próprios – período, observação, recuperação, relatório – desde que
+mantenha a coerência interna.
+Requisitos que o diagrama deve atender:
+●​ A entidade Student deve estar presente com apenas os atributos delimitados por sua
+equipe.
+●​ Toda associação deve ter multiplicidade nos dois lados.
+●​ O diagrama deve ser agnóstico de tecnologias.
+●​ As entidades relacionadas à avaliação devem estar presentes.
+●​ O diagrama deve ser exportado como PNG e deve estar em public/uml.png com conteúdo
+legível.
+O diagrama de classes não tem um formato obrigatório de notação. Ferramentas tais como Astah
+UML, draw.io, Lucidchart ou PlantUML são aceitáveis. O que importa não é a ferramenta, é o
+modelo.
+
+Artefato 2. Diagrama entidade-relacionamento
+O diagrama entidade-relacionamento é a tradução do UML para PostgreSQL. Ele herda do
+diagrama de classes – toda classe vira tabela, toda associação vira chave estrangeira, toda
+multiplicidade vira a direção da FK – e acrescenta decisões que o UML deliberadamente não toma:
+tipos de dados específicos do banco, chaves primárias, chaves estrangeiras, restrições, índices.
+A regra do projeto é usar UUID como chave primária (não SERIAL), porque UUIDs não vazam
+ordem de criação e são seguros em URL. Toda tabela tem id UUID PRIMARY KEY e created_at
+TIMESTAMPTZ NOT NULL DEFAULT now(). Tabelas mutáveis têm updated_at TIMESTAMPTZ.
+Na fase de implementação em banco, as colunas que representam enumerações – como o status
+do estudante e a nota da avaliação – terão CHECK com os valores válidos quando implementados
+em banco. Toda FK que representa composição terá ON DELETE CASCADE, para que exclusões
+não deixem órfãos. A matrícula do estudante será UNIQUE se for o identificador natural na escola.
+E haverá pelo menos um índice em colunas que aparecem em consultas frequentes.
+Requisitos que o diagrama deve atender:
+●​
+●​
+●​
+●​
+
+Toda tabela com id UUID PRIMARY KEY e created_at TIMESTAMPTZ.
+Campos únicos com restrição UNIQUE, quando aplicável.
+Índices nas colunas de consulta frequente.
+O diagrama deve ser exportado como PNG e deve estar em public/der.png com conteúdo
+legível.
+
+Erros comuns nesta etapa são o uso de TIMESTAMP sem fuso (use TIMESTAMPTZ – instantes
+precisam de fuso) e o uso de FLOAT para notas (use INTEGER em escala 1–5 ou NUMERIC(4,2)
+para médias). O Capítulo 8 do material cobre os tipos de dados do PostgreSQL e as decisões de
+modelagem com mais detalhe.
+
+Artefato 3. Tipos em src/types/domain.ts
+O arquivo src/types/domain.ts é a fonte da verdade dos tipos do sistema. Cada entidade do
+UML e cada tabela do ER tem um tipo correspondente. Esse arquivo será consumido por toda a
+aplicação – componentes, Server Actions, schemas Zod, mocks – e é por isso que ele precisa estar
+correto antes de qualquer código de interface existir.
+O padrão do arquivo é usar type como escolha padrão para o domínio, reservando interface
+apenas para casos em que a extensão por herança seja necessária. Enumerações são modeladas
+como uniões de literais, não como enum – uniões não geram código em runtime, integram-se
+melhor com narrowing e evitam a complexidade de interoperabilidade que enum introduz.
+Timestamps viajam como strings ISO 8601 com sufixo Z, porque o tipo Date do JavaScript é
+inadequado para transporte (o Apêndice C do material aprofunda esse tema). O arquivo não
+pode conter any – unknown é o tipo correto para valores externos, com narrowing via type
+guards.
+O tipo ActionResult<T>, definido no Capítulo 3, seção 3.4.12, é o contrato de toda Server Action do
+sistema. Ele transforma o tratamento de erro em decisão obrigatória, forçando o cliente a lidar
+com os dois casos (ok: true e ok: false) antes de acessar o dado. Ele deve estar presente neste
+
+arquivo, mesmo que as Server Actions ainda não existam – porque o restante do sistema será
+construído em torno dele.
+Requisitos que o arquivo deve atender:
+●​
+●​
+●​
+●​
+●​
+●​
+
+Compilar sem erros com npx tsc --noEmit.
+Student definido com todos os campos do UML.
+Enumerações como uniões de literais (ex.: StudentStatus, AttitudeScore).
+ActionResult<T> definido e exportado.
+Nenhum any no arquivo.
+Toda entidade do UML com um tipo correspondente ou justificativa documentada.
+
+As referências conceituais estão no Capítulo 3 do material: a seção 3.4.4 trata de type e interface; a
+seção 3.4.5, de uniões, interseções e tipos literais; a seção 3.4.12, de ActionResult<T>; a seção 3.7.2,
+do exemplo de modelagem do domínio do Caderno de Receitas; e a seção 3.7.6, da consolidação
+dos tipos no projeto. Vale consultar estas seções antes de começar a escrever.
+
+Artefato 4. Camada mock com dados de estudante
+A camada mock existe para que a interface seja construída e testada sem depender do banco.
+Os componentes não sabem de onde vêm os dados – recebem Student[] como prop e
+renderizam. Quando o mock for substituído pelo Supabase, no Capítulo 9, os componentes
+permanecerão inalterados. Essa separação permite desenvolvimento mais rápido, testes mais
+simples e troca de fonte sem reescrita.
+O arquivo src/lib/data/students.ts deve conter um array de estudantes fictícios, exportado como
+readonly. As regras são estritas:
+●​ Dados realistas, mas claramente fictícios. Nomes comuns, matrículas plausíveis, sem
+dados reais de pessoas – a LGPD não é opcional.
+●​ Coerência absoluta com src/types/domain.ts: nenhum campo a mais, nenhum campo a
+menos. Se o tipo tem registration: string, o mock tem registration: string. Se o tipo tem
+status: StudentStatus, o mock tem um dos três literais válidos.
+●​ Pelo menos cinco estudantes, idealmente 15, para exercitar listas e casos de borda.
+●​ Pelo menos um estudante em cada status (active, inactive, transferred), para que a
+interface exiba os três estados.
+●​ Todos os IDs são UUIDs válidos.
+●​ Todas as datas são ISO 8601 com sufixo Z.
+O array é readonly porque nunca deve ser mutado. Mutações no domínio serão feitas por Server
+Actions (Capítulo 14), nunca por manipulação direta do array. A referência conceitual para esta
+etapa está no Capítulo 4 do material: seção 4.5 (Motivação – por que usar mock antes do banco);
+seção 4.7.1. (Camada mock para Recipes).
+
+Artefato 5. Camada mock com consultas e latência
+O arquivo src/lib/data/index.ts contém as funções de leitura que a interface vai chamar. Elas
+simulam a latência de rede para que a interface já exercite estados de carregamento e as
+assinaturas são idênticas às que terão quando usarem o Supabase no Capítulo 9.
+
+As funções mínimas são listStudents (retorna todos os estudantes) e getStudent (retorna um
+estudante por id ou null se não encontrar). Cada função deve ser async, retornar uma Promise e
+ter um atraso simulado (delay) entre 500 e 1000 milissegundos. O atraso não é decoração: sem
+ele, o componente passa do estado "carregando" para "sucesso" instantaneamente e o estado de
+carregamento nunca é visto na interface gráfica. O atraso força o componente a exercitar todos
+os estados – carregamento, erro, vazio, sucesso.
+As funções nunca devem mutar o array mock. Sempre retornam uma cópia
+([...MOCK_STUDENTS]) para que o chamador não altere o original. getStudent retorna null quando
+não encontra – não undefined, não exceção –, porque null é o que o chamador espera para tratar
+o estado vazio.
+Requisitos que a camada deve atender:
+●​
+●​
+●​
+●​
+●​
+●​
+
+listStudents e getStudent implementadas.
+Todas as funções são async e retornam Promise.
+Todas as funções têm delay entre 500 e 1000 ms.
+O array mock é copiado, nunca retornado por referência.
+getStudent retorna null quando não encontra.
+O arquivo compila sem erros.
+
+A referência conceitual está no Capítulo 4, seção 4.7.4 (Camada mock – src/lib/data/index.ts).
+
+Artefato 6. Componente StudentCard
+O arquivo src/components/students/student-card.tsx conterá o componente StudentCard que
+será uma unidade de apresentação. Ele recebe um Student via props, tipadas e o exibe. Não
+busca dados, não gerencia estado, não chama useEffect. Essa disciplina é o que o torna testável,
+reutilizável e independente da fonte de dados.
+O componente deve seguir os padrões do projeto:
+●​ "use client" na primeira linha, porque o componente pode ser renderizado em contexto
+interativo.
+●​ Props tipadas com type StudentCardProps.
+●​ HTML semântico (<article>, <header>, <dl>), não <div> para tudo.
+●​ Acessibilidade: aria-label no elemento raiz e nos elementos não textuais; texto alternativo
+em ícones.
+●​ Nenhum useEffect, useState ou chamada a listStudents no corpo do componente.
+●​ Nenhum onClick que não venha do pai via props.
+O componente exibe nome, matrícula e status legível (Ativo, Inativo, Transferido). Se a equipe
+quiser acrescentar média de atitudes, última avaliação ou avatar, isso deve ser feito via props
+opcionais, nunca via busca interna. A regra é: quem busca é a página; quem exibe é o
+componente.
+Requisitos que o componente deve atender:
+●​ Receber Student via props tipadas.
+●​ Renderizar nome, matrícula e status legível.
+
+●​
+●​
+●​
+●​
+
+Usar HTML semântico.
+Ter aria-label no elemento raiz e nos elementos não textuais.
+Não buscar dados, não usar useEffect, não usar useState.
+Compilar sem erros.
+
+A referência conceitual está no Capítulo 4 do material: seção 4.7.6 (Componente –
+src/components/recipes/recipe-card.tsx); seção 4.4.4 (Props e composição). Para acessibilidade, o
+Capítulo 5, seção 5.4.3, trata do tema com mais profundidade.
+
+Artefato 7. Página StudentsPage
+O arquivo src/app/lab/students/page.tsx conterá a página StudentsPage que apresenta a
+listagem de estudantes no sistema. É o componente que busca os estudantes via listStudents,
+gerencia os estados de carregamento, erro, vazio e sucesso, e renderiza a lista de StudentCard. Ela
+é o ponto de entrada da interface mock – o que o usuário vê quando abre o sistema pela
+primeira vez.
+A página deve implementar quatro estados distintos, porque ignorar qualquer um deles é bug de
+UX:
+●​ Carregamento: o usuário precisa saber que algo está acontecendo.
+●​ Erro: o usuário precisa saber que a requisição falhou, não que a tela está vazia por bug.
+●​ Vazio: o usuário precisa saber que não há dados cadastrados, não que a tela está
+quebrada.
+●​ Sucesso: o estado normal, com a lista renderizada.
+Cada mensagem tem seu papel de acessibilidade: role="status" para mensagens informativas
+(carregamento, vazio), role="alert" para mensagens de erro. A lista usa key={student.id} – nunca o
+índice – porque a chave precisa ser estável e o índice muda quando a lista é filtrada ou
+reordenada.
+A página usa useEffect para disparar a busca na montagem, com uma flag cancelled no cleanup.
+Sem essa flag, se o componente desmontar enquanto a requisição está em andamento, o
+setStudents no then executa em um componente que não existe mais – e o React alerta sobre
+atualização de estado em componente desmontado. No Capítulo 6, esta página será
+transformada em Server Component e o useEffect desaparecerá; por enquanto, ele é uma ponte
+temporária até o App Router.
+Requisitos que a página deve atender:
+●​
+●​
+●​
+●​
+●​
+●​
+●​
+
+Renderizar StudentCard para cada estudante da lista.
+Os quatro estados (carregamento, erro, vazio, sucesso) implementados.
+useEffect com flag cancelled no cleanup.
+key={student.id} na lista.
+role="status" nas mensagens informativas, role="alert" no erro.
+Não armazenar estado derivado.
+Compilar sem erros.
+
+A referência conceitual está no Capítulo 4 do material: seção 4.7.8 (Página – src/app/page.tsx); na
+seção 4.4.8 (useState).
+
+Publicação do marco
+O marco deve ser publicado em um repositório público – GitHub, GitLab ou equivalente – com
+dois componentes: o código-fonte completo e os diagramas exportados como PNG.
+A estrutura do repositório deve refletir a organização do projeto que a equipe está construindo: os
+arquivos
+de
+código
+em
+src/
+(com
+src/types/domain.ts,
+src/lib/data/students.ts,
+src/lib/data/index.ts, src/components/students/student-card.tsx e a página em src/app/), os
+diagramas no diretório public/ e o README.md na raiz. A estrutura detalhada pode ser conferida
+no Capítulo 2, seção 2.4.8, do material.
+Os diagramas devem ser exportados como PNG e incluídos no README do repositório. Não basta
+ter o diagrama em uma ferramenta online – ele precisa estar versionado junto com o código, para
+que qualquer pessoa que clone o repositório consiga consultá-lo sem depender de serviço
+externo. Recomenda-se exportar em resolução suficiente para leitura em tela (mínimo de 1920 px
+de largura), com fundo branco ou transparente.
+O README.md é parte do artefato, não um detalhe administrativo. Ele deve permitir que alguém
+que nunca viu o projeto entenda o que foi feito e como executar. No mínimo, o README deve
+conter:
+●​ Título e descrição curta do sistema, indicando o escopo da equipe (qual visão particular
+de avaliação atitudinal está sendo modelada).
+●​ Integrantes da equipe.
+●​ Instruções de execução: npm install e npm run dev, com as versões de Node e npm
+esperadas.
+●​ Árvore de arquivos produzidos, com uma linha por arquivo explicando seu papel.
+●​ Uma seção curta por artefato (UML, ER, tipos, mock, componente, página) justificando as
+decisões de modelagem – por que a entidade X foi incluída, por que o campo Y é opcional,
+por que a cardinalidade Z é essa.
+●​ Diagramas embutidos em formato PNG.
+●​ Observações e limitações conhecidas – o que o marco cobre e o que fica para as etapas
+seguintes.
+O README não é um relatório longo. É um documento operacional: alguém que clone o
+repositório deve conseguir executar a página em menos de cinco minutos, e alguém que leia o
+documento deve entender o modelo em menos de quinze. A clareza vale mais que o tamanho.
+
+Considerações finais sobre avaliação
+A avaliação é binária por critério de aceite. Cada artefato tem critérios objetivos, listados nas
+seções anteriores e a nota final é a soma dos critérios marcados.
+Isso significa que a entrega deve ser verificada antes de ser submetida. Rode npx tsc --noEmit.
+Abra a página e verifique os quatro estados. Force um erro (remova um campo do mock) e veja
+se o erro aparece. Force o estado vazio (remova todos os estudantes do mock) e veja se a
+mensagem aparece. A verificação leva minutos; a correção depois da entrega custa a próxima
+etapa.
+
+A cadeia de dependências que discutimos na introdução é também uma ferramenta de
+autodiagnóstico. Se algo quebrou, comece pelo topo da cadeia. Um Student sem registration no
+mock provavelmente está sem registration no tipo, que está sem registration no UML. Corrigir em
+cima propaga para baixo; corrigir embaixo não corrige em cima.
+Por fim, lembre-se do que este marco representa no escopo maior. Ele não é um exercício isolado
+de modelagem – é a fundação sobre a qual o banco (Capítulo 8), a autenticação (Capítulo 10), o
+RLS (Capítulo 11), as Server Actions (Capítulo 14) e o deploy (Capítulo 17) serão construídos. Um
+modelo bem feito neste marco torna as etapas seguintes mais simples. Um modelo mal feito as
+torna mais difíceis – e, em alguns casos, inviáveis.
+Modele bem o estudante. O resto se organiza em torno dele.
+
+Bons estudos.
+
+
