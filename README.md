@@ -85,6 +85,8 @@ Acesse a página principal em `http://localhost:3000` e a listagem mock de estud
 ### Artefato 1 — Diagrama de Classes (UML)
 O modelo é centrado na entidade `Student`, mantendo-se agnóstico de tecnologia e com multiplicidades explícitas nos dois lados de cada associação. Além do núcleo mínimo (`Classroom`, `Teacher`, `AttitudeCategory`, `AttitudeEvaluation`), foram incluídas `Guardian`, `AcademicPeriod`, `EvidenceChip`, `SelfAssessment`, `SelfAssessmentResponse`, `MediationProtocol` e `PedagogicalIntervention` para representar o fluxo pedagógico completo do IFNMG.
 
+Link para visualização direta no draw.io: ![Diagrama de Classes UML](https://drive.google.com/file/d/1LS2w5OTj1V6BYBPXig1EhZIXcVfAvkMa/view?usp=sharing)
+
 ![Diagrama de Classes UML](public/uml.png)
 
 ### Artefato 2 — Diagrama Entidade-Relacionamento (DER)
@@ -92,6 +94,8 @@ Traduz todas as classes e relacionamentos N:N (`classroom_teachers`, `student_gu
 - **Chaves Primárias**: todas as tabelas usam `id UUID PRIMARY KEY DEFAULT gen_random_uuid()`, evitando exposição sequencial em URLs.
 - **Auditoria Temporal**: todas as tabelas possuem `created_at TIMESTAMPTZ NOT NULL DEFAULT now()`; tabelas mutáveis possuem `updated_at TIMESTAMPTZ`.
 - **Integridade e Restrições**: `ON DELETE CASCADE` em relações de composição, `UNIQUE` em identificadores naturais (`registration`, `email`, `bncc_code`, `protocol_code`), `CHECK` para enumerações e notas (`1..5` e `1..4`) e índices (`IDX`) nas chaves estrangeiras e colunas de filtragem frequente (`status`, `mtss_tier`, `evaluated_at`, `sla_due_at`, `review_date`).
+
+Link para visualização direta no draw.io: ![Diagrama DER](https://drive.google.com/file/d/19qpZqRfFg_-fcyQUPiYiXq-f8XbTRSc6/view?usp=sharing)
 
 ![Diagrama Entidade-Relacionamento](public/der.png)
 
