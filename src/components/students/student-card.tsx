@@ -1,5 +1,3 @@
-"use client";
-
 import type { MtssTier, Student, StudentStatus } from "@/types/domain";
 
 export type StudentCardProps = {
