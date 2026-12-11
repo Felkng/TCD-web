@@ -1,21 +1,49 @@
-import type { Student } from "@/types/domain";
-import { MOCK_STUDENTS } from "./students";
+import { createClient } from "@/lib/supabase/server";
+import type { Database } from "@/types/database.types";
+import type { MtssTier, Student, StudentStatus } from "@/types/domain";
 
-const DEFAULT_DELAY_MS = 700;
+type StudentRow = Database["public"]["Tables"]["students"]["Row"];
 
-function delay(ms: number): Promise<void> {
-  return new Promise((resolve) => {
-    setTimeout(resolve, ms);
-  });
+function mapStudentRowToDomain(row: StudentRow): Student {
+  return {
+    id: row.id,
+    classroomId: row.classroom_id,
+    name: row.name,
+    registration: row.registration,
+    status: row.status as StudentStatus,
+    mtssTier: row.mtss_tier as MtssTier,
+    attendanceRate: Number(row.attendance_rate),
+    taskCompletionRate: Number(row.task_completion_rate),
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
 }
 
 export async function listStudents(): Promise<Student[]> {
-  await delay(DEFAULT_DELAY_MS);
-  return MOCK_STUDENTS.map((student) => ({ ...student }));
+  const client = await createClient();
+  const { data, error } = await client
+    .from("students")
+    .select("*")
+    .order("name", { ascending: true });
+
+  if (error) {
+    throw new Error(`Failed to list students: ${error.message}`);
+  }
+
+  return (data ?? []).map(mapStudentRowToDomain);
 }
 
 export async function getStudent(id: string): Promise<Student | null> {
-  await delay(DEFAULT_DELAY_MS);
-  const found = MOCK_STUDENTS.find((student) => student.id === id);
-  return found ? { ...found } : null;
+  const client = await createClient();
+  const { data, error } = await client
+    .from("students")
+    .select("*")
+    .eq("id", id)
+    .maybeSingle();
+
+  if (error) {
+    throw new Error(`Failed to fetch student ${id}: ${error.message}`);
+  }
+
+  return data ? mapStudentRowToDomain(data) : null;
 }
