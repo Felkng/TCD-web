@@ -14,3 +14,17 @@ next-env.d.ts
 
 # Logs
 npm-debug.log*
+
+# AI Agents
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+*.agent.md
+*.agents.md
+docs/plans/
+.agents/
+.agent/
+.claude/
+.cursor/
+.gemini/
+.codex/

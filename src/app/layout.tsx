@@ -4,9 +4,9 @@ import { AppShell } from "@/components/layout/app-shell";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "IFNMG • AvaliaAtitude — Sistema de Avaliação Atitudinal",
+  title: "IFNMG AvaliaAtitude: Sistema de Avaliação Atitudinal",
   description:
-    "Modelo de Domínio e Interface Mock do Sistema de Avaliação Atitudinal Formativa (BNCC / MTSS).",
+    "Sistema de acompanhamento formativo e socioemocional de estudantes.",
 };
 
 type RootLayoutProps = {
