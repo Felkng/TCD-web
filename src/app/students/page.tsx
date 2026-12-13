@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { listStudents } from "@/lib/data";
 import { STUDENT_STATUS_LABELS } from "@/lib/format/student";
+import { cn } from "@/lib/utils/cn";
 import type { StudentStatus } from "@/types/domain";
 
 const STATUS_BADGE_CLASSES: Record<StudentStatus, string> = {
-  active: "bg-[#F0FDF4] text-[#1E6B2B] border-[#86EFAC]",
-  inactive: "bg-[#F3F4F6] text-[#4B5563] border-[#E5E7EB]",
-  transferred: "bg-[#FEF3C7] text-[#92400E] border-[#FCD34D]",
+  active: "bg-primary-light text-primary-text border-primary-border",
+  inactive: "bg-subtle text-ink-secondary border-line",
+  transferred: "bg-amber-if-light text-amber-if-text border-amber-if-border",
 };
 
 export default async function StudentsPage() {
@@ -17,12 +18,12 @@ export default async function StudentsPage() {
       <section
         role="status"
         aria-live="polite"
-        className="bg-white border border-dashed border-[#D1D5DB] rounded-xl p-10 text-center space-y-2"
+        className="bg-surface border border-dashed border-line-strong rounded-xl p-10 text-center space-y-2"
       >
-        <h2 className="text-base font-bold text-[#111827]">
+        <h2 className="text-base font-bold text-ink-primary">
           Nenhum estudante encontrado
         </h2>
-        <p className="text-sm text-[#6B7280]">
+        <p className="text-sm text-ink-muted">
           Não há registros de estudantes disponíveis no momento.
         </p>
       </section>
@@ -39,19 +40,22 @@ export default async function StudentsPage() {
             <li key={student.id}>
               <Link
                 href={`/students/${student.id}`}
-                className="block bg-white border border-[#E5E7EB] rounded-xl p-4 hover:border-[#2F9E41] transition-colors"
+                className="block bg-surface border border-line rounded-xl p-4 shadow-card hover:border-primary hover:shadow-card-hover transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="text-sm font-bold text-[#111827] truncate">
+                    <p className="text-sm font-bold text-ink-primary truncate">
                       {student.name}
                     </p>
-                    <p className="text-xs text-[#6B7280] mt-1">
+                    <p className="text-xs text-ink-muted mt-1">
                       {student.registration}
                     </p>
                   </div>
                   <span
-                    className={`inline-flex items-center px-2 py-0.5 rounded-md border text-[11px] font-bold shrink-0 ${STATUS_BADGE_CLASSES[student.status]}`}
+                    className={cn(
+                      "inline-flex items-center px-2 py-0.5 rounded-md border text-xs font-bold shrink-0",
+                      STATUS_BADGE_CLASSES[student.status]
+                    )}
                   >
                     {statusLabel}
                   </span>

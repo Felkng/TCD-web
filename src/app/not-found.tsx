@@ -1,21 +1,22 @@
 import Link from "next/link";
+import { buttonVariants } from "@/components/ui/button";
 
 export default function NotFound() {
   return (
-    <section className="bg-white border border-[#E5E7EB] rounded-xl p-8 max-w-xl mx-auto text-center space-y-4">
-      <p className="text-xs font-bold uppercase tracking-wider text-[#CD191E]">
+    <section className="bg-surface border border-line rounded-xl p-8 max-w-xl mx-auto text-center shadow-card space-y-4">
+      <p className="text-xs font-bold uppercase tracking-wider text-alert">
         Erro 404
       </p>
-      <h1 className="text-2xl font-bold text-[#111827]">
+      <h1 className="text-2xl font-bold text-ink-primary">
         Página não encontrada
       </h1>
-      <p className="text-sm text-[#4B5563]">
+      <p className="text-sm text-ink-secondary">
         O endereço solicitado não existe ou o registro procurado não foi localizado no sistema.
       </p>
       <div className="pt-2">
         <Link
           href="/students"
-          className="inline-flex items-center px-4 py-2.5 rounded-lg bg-[#2F9E41] text-white text-sm font-bold hover:bg-[#1E6B2B] transition-colors"
+          className={buttonVariants({ variant: "primary", size: "md" })}
         >
           Voltar para estudantes
         </Link>
