@@ -105,6 +105,20 @@ describe("Camada de dados de estudantes", () => {
     expect(student).toBeNull();
   });
 
+  it("getStudent retorna null quando o identificador possui sintaxe invalida", async () => {
+    maybeSingleMock.mockResolvedValueOnce({
+      data: null,
+      error: {
+        code: "22P02",
+        message: 'invalid input syntax for type uuid: "inexistente"',
+      },
+    });
+
+    const student = await getStudent("inexistente");
+
+    expect(student).toBeNull();
+  });
+
   it("getStudent lanca erro quando a consulta falha", async () => {
     maybeSingleMock.mockResolvedValueOnce({
       data: null,

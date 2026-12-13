@@ -42,6 +42,10 @@ export async function getStudent(id: string): Promise<Student | null> {
     .maybeSingle();
 
   if (error) {
+    if (error.code === "22P02") {
+      return null;
+    }
+
     throw new Error(`Failed to fetch student ${id}: ${error.message}`);
   }
 
