@@ -11,22 +11,33 @@ type AppShellProps = {
 };
 
 function IfnmgLogo({
-  width = 30,
-  height = 36,
+  width = 28,
+  height = 37,
+  className,
 }: {
   width?: number;
   height?: number;
+  className?: string;
 }) {
   return (
-    <svg viewBox="0 0 50 60" width={width} height={height} aria-hidden="true">
-      <circle cx="9" cy="9" r="8" className="fill-alert" />
-      <rect x="20" y="1" width="13" height="15" rx="3" className="fill-primary" />
-      <rect x="35" y="1" width="13" height="15" rx="3" className="fill-primary" />
-      <rect x="2" y="18" width="14" height="15" rx="3" className="fill-primary" />
-      <rect x="18" y="18" width="14" height="15" rx="3" className="fill-primary" />
-      <rect x="2" y="35" width="14" height="15" rx="3" className="fill-primary" />
-      <rect x="18" y="35" width="14" height="15" rx="3" className="fill-primary" />
-      <rect x="34" y="35" width="14" height="15" rx="3" className="fill-primary" />
+    <svg
+      viewBox="0 0 50 66"
+      width={width}
+      height={height}
+      preserveAspectRatio="xMidYMid meet"
+      className={cn("block shrink-0", className)}
+      aria-hidden="true"
+    >
+      <circle cx="9" cy="9" r="7" className="fill-alert" />
+      <rect x="18" y="2" width="14" height="14" rx="2.5" className="fill-primary" />
+      <rect x="34" y="2" width="14" height="14" rx="2.5" className="fill-primary" />
+      <rect x="2" y="18" width="14" height="14" rx="2.5" className="fill-primary" />
+      <rect x="18" y="18" width="14" height="14" rx="2.5" className="fill-primary" />
+      <rect x="2" y="34" width="14" height="14" rx="2.5" className="fill-primary" />
+      <rect x="18" y="34" width="14" height="14" rx="2.5" className="fill-primary" />
+      <rect x="34" y="34" width="14" height="14" rx="2.5" className="fill-primary" />
+      <rect x="2" y="50" width="14" height="14" rx="2.5" className="fill-primary" />
+      <rect x="18" y="50" width="14" height="14" rx="2.5" className="fill-primary" />
     </svg>
   );
 }
@@ -46,14 +57,14 @@ export function AppShell({ children }: AppShellProps) {
       <header className="lg:hidden bg-surface border-b border-line px-4 py-3 flex flex-wrap items-center justify-between gap-2 sticky top-0 z-20">
         <Link
           href="/students"
-          className="flex items-center gap-2.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+          className="flex items-center gap-2.5 min-w-0 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
         >
-          <IfnmgLogo width={24} height={30} />
-          <div>
-            <p className="text-sm font-bold text-ink-primary leading-tight">
+          <IfnmgLogo width={24} height={32} />
+          <div className="min-w-0">
+            <p className="text-sm font-bold text-ink-primary leading-tight truncate">
               IFNMG <span className="text-primary">AvaliaAtitude</span>
             </p>
-            <p className="text-xs text-ink-muted font-medium">
+            <p className="text-xs text-ink-muted font-medium leading-tight truncate">
               Acompanhamento Formativo
             </p>
           </div>
@@ -76,13 +87,13 @@ export function AppShell({ children }: AppShellProps) {
       </header>
 
       <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 bg-surface border-r border-line min-h-screen sticky top-0 h-screen">
-        <div className="h-16 px-5 flex items-center gap-3 border-b border-line">
-          <IfnmgLogo width={30} height={36} />
-          <div>
-            <p className="text-sm font-bold text-ink-primary tracking-tight leading-tight">
+        <div className="h-16 px-4 flex items-center gap-3 border-b border-line shrink-0">
+          <IfnmgLogo width={28} height={37} />
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-bold text-ink-primary tracking-tight leading-tight truncate">
               IFNMG <span className="text-primary">AvaliaAtitude</span>
             </p>
-            <p className="text-xs text-ink-muted font-medium">
+            <p className="text-xs text-ink-muted font-medium leading-tight truncate">
               Gestão e Coordenação Pedagógica
             </p>
           </div>
