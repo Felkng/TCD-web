@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { buttonVariants } from "@/components/ui/button";
 
 type StudentDetailLayoutProps = {
   children: ReactNode;
@@ -13,7 +14,7 @@ export default function StudentDetailLayout({
       <div>
         <Link
           href="/students"
-          className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white border border-[#D1D5DB] text-xs font-semibold text-[#374151] hover:border-[#2F9E41] hover:text-[#1E6B2B] transition-colors"
+          className={buttonVariants({ variant: "secondary", size: "sm" })}
         >
           Voltar para a listagem
         </Link>

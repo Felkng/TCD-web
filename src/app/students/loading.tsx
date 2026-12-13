@@ -1,10 +1,10 @@
 export default function StudentsLoading() {
   return (
     <section role="status" aria-live="polite" className="space-y-4">
-      <div className="bg-white border border-[#E5E7EB] rounded-xl p-4 flex items-center gap-3 text-sm font-medium text-[#374151]">
+      <div className="bg-surface border border-line rounded-xl p-4 flex items-center gap-3 text-sm font-medium text-ink-secondary">
         <span
           aria-hidden="true"
-          className="w-4 h-4 rounded-full border-2 border-[#2F9E41] border-t-transparent animate-spin"
+          className="w-4 h-4 rounded-full border-2 border-primary border-t-transparent animate-spin"
         />
         <span>Carregando estudantes...</span>
       </div>
@@ -16,10 +16,10 @@ export default function StudentsLoading() {
         {[1, 2, 3, 4, 5, 6].map((item) => (
           <div
             key={item}
-            className="bg-white border border-[#E5E7EB] rounded-xl p-4 animate-pulse space-y-2"
+            className="bg-surface border border-line rounded-xl p-4 animate-pulse space-y-2"
           >
-            <div className="h-4 bg-[#E5E7EB] rounded w-2/3" />
-            <div className="h-3 bg-[#F3F4F6] rounded w-1/3" />
+            <div className="h-4 bg-muted rounded w-2/3" />
+            <div className="h-3 bg-subtle rounded w-1/3" />
           </div>
         ))}
       </div>
